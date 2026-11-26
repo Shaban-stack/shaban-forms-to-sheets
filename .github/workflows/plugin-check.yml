@@ -1,0 +1,19 @@
+name: Plugin Check
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin folder
+        run: |
+          mkdir -p "build/shaban-forms-to-sheets"
+          rsync -a --exclude-from=.distignore --exclude='/build' ./ "build/shaban-forms-to-sheets/"
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./build/shaban-forms-to-sheets

@@ -1,0 +1,57 @@
+name: Tested up to check
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with the latest WordPress release
+        id: wp
+        run: |
+          LATEST=$(curl -fsS https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].current')
+          MAJOR=$(echo "$LATEST" | cut -d. -f1,2)
+          CURRENT=$(grep -i '^Tested up to:' readme.txt | head -1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r ')
+          echo "Latest WordPress: $LATEST (tested up to in readme: $CURRENT)"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+          NEWEST=$(printf '%s\n%s\n' "$CURRENT" "$MAJOR" | sort -V | tail -1)
+          if [ "$CURRENT" != "$MAJOR" ] && [ "$NEWEST" = "$MAJOR" ]; then
+            echo "needs_bump=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs_bump=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the plugin folder
+        if: steps.wp.outputs.needs_bump == 'true'
+        run: |
+          mkdir -p "build/shaban-forms-to-sheets"
+          rsync -a --exclude-from=.distignore --exclude='/build' ./ "build/shaban-forms-to-sheets/"
+      - name: Run Plugin Check on the newest WordPress
+        if: steps.wp.outputs.needs_bump == 'true'
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./build/shaban-forms-to-sheets
+          wp-version: latest
+      - name: Update the readme
+        if: steps.wp.outputs.needs_bump == 'true'
+        env:
+          MAJOR: ${{ steps.wp.outputs.major }}
+        run: |
+          rm -rf build
+          sed -i "s/^\(Tested up to:\).*/\1 ${MAJOR}/I" readme.txt
+      - name: Open a pull request
+        if: steps.wp.outputs.needs_bump == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: tested-up-to-${{ steps.wp.outputs.major }}
+          commit-message: "Tested up to ${{ steps.wp.outputs.major }}"
+          title: "Tested up to ${{ steps.wp.outputs.major }}"
+          body: |
+            WordPress ${{ steps.wp.outputs.major }} is out and Plugin Check passed.
+            Test the plugin on a site running WordPress ${{ steps.wp.outputs.major }} before merging.
+            Merging publishes the new "Tested up to" value to WordPress.org.
+          add-paths: readme.txt
