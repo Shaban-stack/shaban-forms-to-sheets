@@ -4,7 +4,7 @@ Tags: google sheets, forms, elementor, contact form 7, wpforms
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,10 +80,18 @@ This plugin sends form submissions to a Google Apps Script web app that you crea
 
 == Changelog ==
 
+= 1.0.1 =
+* Security: Google requests now use the safe HTTP API, which blocks internal addresses.
+* Tested up to WordPress 7.1.
+* Added the full GPL-2.0 license file.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Security hardening release. Recommended update.
 
 = 1.0.0 =
 First release.
