@@ -855,7 +855,7 @@ final class Shaban_FTS {
 		}
 		$payload['secret'] = $conn['secret'];
 
-		$res = wp_remote_post(
+		$res = wp_safe_remote_post(
 			$conn['url'],
 			array(
 				'timeout'     => 20,
@@ -886,7 +886,7 @@ final class Shaban_FTS {
 			if ( ! $this->is_google_url( $loc ) ) {
 				return $this->fail( __( 'Google redirected to an unexpected address.', 'shaban-forms-to-sheets' ), false );
 			}
-			$res = wp_remote_get( $loc, array( 'timeout' => 20 ) );
+			$res = wp_safe_remote_get( $loc, array( 'timeout' => 20 ) );
 			if ( is_wp_error( $res ) ) {
 				/* translators: %s: error message */
 				return $this->fail( sprintf( __( 'Connection problem: %s', 'shaban-forms-to-sheets' ), $res->get_error_message() ), true );
