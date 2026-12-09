@@ -6,6 +6,7 @@ on:
     paths:
       - 'readme.txt'
       - '.wordpress-org/**'
+  workflow_dispatch:
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -17,3 +18,4 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: shaban-forms-to-sheets
+          IGNORE_OTHER_FILES: 'true'
