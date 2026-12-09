@@ -78,6 +78,12 @@ This plugin sends form submissions to a Google Apps Script web app that you crea
 * **Terms of Service:** https://policies.google.com/terms
 * **Privacy Policy:** https://policies.google.com/privacy
 
+== Screenshots ==
+
+1. Getting started: send counts and the five-step setup guide.
+2. Connections: link a form plugin's forms to your Google script.
+3. Send log: what was sent, what is waiting and what failed.
+
 == Changelog ==
 
 = 1.0.1 =
