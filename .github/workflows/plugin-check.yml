@@ -17,3 +17,6 @@ jobs:
         uses: wordpress/plugin-check-action@v1
         with:
           build-dir: ./build/shaban-forms-to-sheets
+          # "Tested up to" is kept current by the weekly "Tested up to check" workflow, which opens
+          # a pull request. Do not turn every push red between a WordPress release and that merge.
+          ignore-codes: outdated_tested_upto_header
