@@ -1,4 +1,8 @@
 name: Tested up to check
+
+# Every Monday (or when run by hand): if a newer WordPress has been released, bump
+# "Tested up to" in readme.txt, run Plugin Check against the newest WordPress with
+# that change in place, and open a pull request. Nothing is published until it is merged.
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -25,6 +29,11 @@ jobs:
           else
             echo "needs_bump=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Bump "Tested up to" in readme.txt
+        if: steps.wp.outputs.needs_bump == 'true'
+        env:
+          MAJOR: ${{ steps.wp.outputs.major }}
+        run: sed -i "s/^\(Tested up to:\).*/\1 ${MAJOR}/I" readme.txt
       - name: Build the plugin folder
         if: steps.wp.outputs.needs_bump == 'true'
         run: |
@@ -36,13 +45,9 @@ jobs:
         with:
           build-dir: ./build/shaban-forms-to-sheets
           wp-version: latest
-      - name: Update the readme
+      - name: Remove the build folder
         if: steps.wp.outputs.needs_bump == 'true'
-        env:
-          MAJOR: ${{ steps.wp.outputs.major }}
-        run: |
-          rm -rf build
-          sed -i "s/^\(Tested up to:\).*/\1 ${MAJOR}/I" readme.txt
+        run: rm -rf build
       - name: Open a pull request
         if: steps.wp.outputs.needs_bump == 'true'
         uses: peter-evans/create-pull-request@v7
@@ -51,7 +56,7 @@ jobs:
           commit-message: "Tested up to ${{ steps.wp.outputs.major }}"
           title: "Tested up to ${{ steps.wp.outputs.major }}"
           body: |
-            WordPress ${{ steps.wp.outputs.major }} is out and Plugin Check passed.
-            Test the plugin on a site running WordPress ${{ steps.wp.outputs.major }} before merging.
+            WordPress ${{ steps.wp.outputs.major }} is out. With this change Plugin Check passes on the newest WordPress.
+            Try the plugin on a site running WordPress ${{ steps.wp.outputs.major }} before merging.
             Merging publishes the new "Tested up to" value to WordPress.org.
           add-paths: readme.txt
