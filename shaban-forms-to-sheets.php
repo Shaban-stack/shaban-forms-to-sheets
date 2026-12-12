@@ -91,6 +91,7 @@ final class Shaban_FTS {
 			add_action( 'admin_post_shaban_fts_retry', array( $this, 'handle_retry' ) );
 			add_action( 'admin_post_shaban_fts_clear_logs', array( $this, 'handle_clear_logs' ) );
 			add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'action_links' ) );
+			add_filter( 'plugin_row_meta', array( $this, 'row_meta' ), 10, 2 );
 		}
 	}
 
@@ -1165,6 +1166,20 @@ final class Shaban_FTS {
 	 */
 	public function action_links( $links ) {
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Dashboard', 'shaban-forms-to-sheets' ) . '</a>' );
+		return $links;
+	}
+
+	/**
+	 * Add a "Rate this plugin" link to this plugin's row on the Plugins screen.
+	 *
+	 * @param string[] $links Links shown under the plugin description.
+	 * @param string   $file  Plugin file path relative to the plugins folder.
+	 * @return string[]
+	 */
+	public function row_meta( $links, $file ) {
+		if ( plugin_basename( __FILE__ ) === $file ) {
+			$links[] = '<a href="' . esc_url( 'https://wordpress.org/support/plugin/shaban-forms-to-sheets/reviews/#new-post' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Rate this plugin', 'shaban-forms-to-sheets' ) . ' <span style="color:#ffb900" aria-hidden="true">★★★★★</span></a>';
+		}
 		return $links;
 	}
 
