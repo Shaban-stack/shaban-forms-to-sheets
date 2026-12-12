@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Shaban Forms to Sheets
  * Description:       Send form submissions from Elementor Pro, Contact Form 7, WPForms, Gravity Forms, Fluent Forms, Forminator, MetForm and Formidable to Google Sheets, with a setup guide, retry queue and logs.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            sitebyshaban
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SHABAN_FTS_VERSION', '1.0.1' );
+define( 'SHABAN_FTS_VERSION', '1.0.2' );
 
 /**
  * Main plugin class.
